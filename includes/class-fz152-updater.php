@@ -27,7 +27,10 @@ class FZ152_Updater {
 		add_filter( 'plugins_api', array( __CLASS__, 'plugin_info' ), 20, 3 );
 		add_filter( 'upgrader_source_selection', array( __CLASS__, 'fix_source' ), 10, 4 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'clear_cache' ), 10, 2 );
-		add_action( 'load-update-core.php', array( __CLASS__, 'maybe_force_check' ) );
+		add_action( 'load-update-core.php', array( __CLASS__, 'maybe_force_check' ), 5 );
+		foreach ( array( 'load-plugins.php', 'load-update.php', 'load-update-core.php', 'wp_update_plugins' ) as $hook ) {
+			add_action( $hook, array( __CLASS__, 'fallback_check' ), 20 );
+		}
 	}
 
 	/**
@@ -62,11 +65,12 @@ class FZ152_Updater {
 		$release = self::fetch_release();
 		if ( false === $release ) {
 			// Remember failures briefly so an unavailable API is not hit on every request.
-			set_site_transient( self::TRANSIENT, array( 'version' => '' ), HOUR_IN_SECONDS );
+			set_site_transient( self::TRANSIENT, array( 'version' => '' ), 15 * MINUTE_IN_SECONDS );
 			return false;
 		}
 
-		set_site_transient( self::TRANSIENT, $release, 6 * HOUR_IN_SECONDS );
+		// Shorter than core's hourly check on the Plugins screen, so each of those checks sees new releases.
+		set_site_transient( self::TRANSIENT, $release, 30 * MINUTE_IN_SECONDS );
 		return $release;
 	}
 
@@ -245,6 +249,59 @@ class FZ152_Updater {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Core's force-check link carries no nonce.
 		if ( ! empty( $_GET['force-check'] ) && current_user_can( 'update_plugins' ) ) {
 			delete_site_transient( self::TRANSIENT );
+
+			// Core only forces its own version check, so expire the plugin check as well.
+			$updates = get_site_transient( 'update_plugins' );
+			if ( is_object( $updates ) ) {
+				$updates->last_checked = 0;
+				set_site_transient( 'update_plugins', $updates );
+			}
 		}
+	}
+
+	/**
+	 * Adds the update when core skipped the Update URI check, for example when WordPress.org is unreachable.
+	 */
+	public static function fallback_check() {
+		if ( wp_installing() ) {
+			return;
+		}
+		$file    = self::basename();
+		$updates = get_site_transient( 'update_plugins' );
+		if ( ! is_object( $updates ) ) {
+			return;
+		}
+		$response  = isset( $updates->response ) && is_array( $updates->response ) ? $updates->response : array();
+		$no_update = isset( $updates->no_update ) && is_array( $updates->no_update ) ? $updates->no_update : array();
+		if ( ( isset( $response[ $file ] ) || isset( $no_update[ $file ] ) ) && false !== get_site_transient( self::TRANSIENT ) ) {
+			return;
+		}
+
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		$plugins = get_plugins();
+		if ( ! isset( $plugins[ $file ] ) ) {
+			return;
+		}
+
+		$update = self::check_update( false, $plugins[ $file ], $file );
+		if ( ! $update ) {
+			return;
+		}
+		$update              = (object) $update;
+		$update->id          = $plugins[ $file ]['UpdateURI'];
+		$update->plugin      = $file;
+		$update->new_version = $update->version;
+
+		unset( $response[ $file ], $no_update[ $file ] );
+		if ( version_compare( $update->new_version, $plugins[ $file ]['Version'], '>' ) ) {
+			$response[ $file ] = $update;
+		} else {
+			$no_update[ $file ] = $update;
+		}
+		$updates->response  = $response;
+		$updates->no_update = $no_update;
+		set_site_transient( 'update_plugins', $updates );
 	}
 }
