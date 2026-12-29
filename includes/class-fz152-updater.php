@@ -20,6 +20,13 @@ class FZ152_Updater {
 	const TRANSIENT = 'fz152_github_release';
 
 	/**
+	 * Whether core's last plugin update request to WordPress.org failed.
+	 *
+	 * @var bool
+	 */
+	private static $core_check_failed = false;
+
+	/**
 	 * Registers hooks.
 	 */
 	public static function init() {
@@ -28,6 +35,7 @@ class FZ152_Updater {
 		add_filter( 'upgrader_source_selection', array( __CLASS__, 'fix_source' ), 10, 4 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'clear_cache' ), 10, 2 );
 		add_action( 'load-update-core.php', array( __CLASS__, 'maybe_force_check' ), 5 );
+		add_action( 'http_api_debug', array( __CLASS__, 'watch_core_check' ), 10, 5 );
 		foreach ( array( 'load-plugins.php', 'load-update.php', 'load-update-core.php', 'wp_update_plugins' ) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'fallback_check' ), 20 );
 		}
@@ -251,6 +259,9 @@ class FZ152_Updater {
 			delete_site_transient( self::TRANSIENT );
 
 			// Core only forces its own version check, so expire the plugin check as well.
+			if ( ! self::core_check_enabled( 'load-update-core.php' ) ) {
+				return;
+			}
 			$updates = get_site_transient( 'update_plugins' );
 			if ( is_object( $updates ) ) {
 				$updates->last_checked = 0;
@@ -260,12 +271,43 @@ class FZ152_Updater {
 	}
 
 	/**
-	 * Adds the update when core skipped the Update URI check, for example when WordPress.org is unreachable.
+	 * Whether core's plugin update check is still attached to a hook.
+	 *
+	 * @param string $hook Hook name.
+	 * @return bool
 	 */
-	public static function fallback_check() {
-		if ( wp_installing() ) {
+	private static function core_check_enabled( $hook ) {
+		return false !== has_action( $hook, 'wp_update_plugins' );
+	}
+
+	/**
+	 * Records whether core's request to WordPress.org failed.
+	 *
+	 * @param array|WP_Error $response Response.
+	 * @param string         $context  Context.
+	 * @param string         $class    Transport class.
+	 * @param array          $args     Request args.
+	 * @param string         $url      URL.
+	 */
+	public static function watch_core_check( $response, $context, $class, $args, $url ) {
+		if ( 'response' !== $context || false === strpos( (string) $url, 'api.wordpress.org/plugins/update-check/' ) ) {
 			return;
 		}
+		if ( is_wp_error( $response ) && 'http_request_not_executed' === $response->get_error_code() ) {
+			self::$core_check_failed = false;
+			return;
+		}
+		self::$core_check_failed = is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response );
+	}
+
+	/**
+	 * Adds the update when core ran its check but could not reach WordPress.org.
+	 */
+	public static function fallback_check() {
+		if ( wp_installing() || ! self::$core_check_failed || ! self::core_check_enabled( current_action() ) ) {
+			return;
+		}
+		self::$core_check_failed = false;
 		$file    = self::basename();
 		$updates = get_site_transient( 'update_plugins' );
 		if ( ! is_object( $updates ) ) {
