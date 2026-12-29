@@ -25,6 +25,175 @@ class FZ152_Admin {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( FZ152_FILE ), array( __CLASS__, 'action_links' ) );
 		add_filter( 'option_page_capability_' . FZ152_Settings::OPTION, array( __CLASS__, 'capability' ) );
+		add_action( 'wp_ajax_fz152_preview_document', array( __CLASS__, 'preview_document' ) );
+		add_filter( 'wp_redirect', array( __CLASS__, 'publish_after_save' ) );
+	}
+
+	/**
+	 * Publishes documents after the settings form is saved.
+	 *
+	 * @param string $location Redirect URL.
+	 * @return string
+	 */
+	public static function publish_after_save( $location ) {
+		global $pagenow;
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- options.php verifies the nonce before redirecting.
+		if ( 'options.php' !== $pagenow || ! isset( $_POST['option_page'] ) || FZ152_Settings::OPTION !== $_POST['option_page'] || ! current_user_can( 'manage_options' ) ) {
+			return $location;
+		}
+		if ( ! isset( $_POST[ FZ152_Settings::OPTION ] ) || ! is_array( $_POST[ FZ152_Settings::OPTION ] ) ) {
+			return $location;
+		}
+		$manual = isset( $_POST['fz152_publish'] ) && is_string( $_POST['fz152_publish'] ) ? sanitize_key( wp_unslash( $_POST['fz152_publish'] ) ) : '';
+		$force  = isset( $_POST['fz152_force_builder'] ) && is_array( $_POST['fz152_force_builder'] ) ? array_map( 'sanitize_key', array_keys( $_POST['fz152_force_builder'] ) ) : array();
+		// phpcs:enable
+
+		FZ152_Settings::flush();
+		$errors = get_transient( 'settings_errors' );
+		$errors = is_array( $errors ) ? $errors : array();
+
+		foreach ( FZ152_Documents::documents() as $doc => $title ) {
+			$is_manual = $manual === $doc;
+			if ( ! $is_manual && ! FZ152_Settings::get( $doc . '_autopublish' ) ) {
+				continue;
+			}
+			$result = FZ152_Documents::publish( $doc, $is_manual && in_array( $doc, $force, true ) );
+			if ( is_wp_error( $result ) ) {
+				$message = $title . ': ' . $result->get_error_message();
+				$type    = 'error';
+			} elseif ( $result['updated'] ) {
+				$message = $title . ': текст опубликован на странице «' . get_the_title( $result['post'] ) . '». Прежнее содержимое сохранено в редакциях страницы.';
+				$type    = 'success';
+			} elseif ( $is_manual ) {
+				$message = $title . ': на странице уже опубликован этот текст.';
+				$type    = 'info';
+			} else {
+				continue;
+			}
+			$errors[] = array(
+				'setting' => FZ152_Settings::OPTION,
+				'code'    => 'fz152_publish_' . $doc,
+				'message' => esc_html( $message ),
+				'type'    => $type,
+			);
+		}
+
+		set_transient( 'settings_errors', $errors, 30 );
+		return $location;
+	}
+
+	/**
+	 * Returns a preview of a document built from the submitted form values.
+	 */
+	public static function preview_document() {
+		check_ajax_referer( 'fz152_preview', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		$doc = isset( $_POST['doc'] ) && is_string( $_POST['doc'] ) ? sanitize_key( wp_unslash( $_POST['doc'] ) ) : '';
+		if ( ! isset( FZ152_Documents::documents()[ $doc ] ) || empty( $_POST[ FZ152_Settings::OPTION ] ) || ! is_array( $_POST[ FZ152_Settings::OPTION ] ) ) {
+			wp_send_json_error( null, 400 );
+		}
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by FZ152_Settings::sanitize().
+		$input = wp_unslash( $_POST[ FZ152_Settings::OPTION ] );
+		FZ152_Settings::override( FZ152_Settings::sanitize( $input ) );
+
+		wp_send_json_success(
+			array(
+				'html'   => FZ152_Documents::render( $doc, true ),
+				'status' => self::page_status( $doc ),
+			)
+		);
+	}
+
+	/**
+	 * Describes the target page of a document.
+	 *
+	 * @param string $doc Document key.
+	 * @return string HTML.
+	 */
+	private static function page_status( $doc ) {
+		$page = FZ152_Documents::find_page( $doc );
+		if ( is_wp_error( $page ) ) {
+			return '<div class="notice notice-warning inline"><p>' . esc_html( $page->get_error_message() ) . '</p></div>';
+		}
+
+		$html = '<p>Страница: <a href="' . esc_url( get_permalink( $page ) ) . '" target="_blank" rel="noopener">' . esc_html( get_the_title( $page ) ) . '</a>';
+		$edit = get_edit_post_link( $page->ID );
+		if ( $edit ) {
+			$html .= ' · <a href="' . esc_url( $edit ) . '">Редактировать</a>';
+		}
+		$html .= '</p>';
+
+		if ( 'publish' !== $page->post_status ) {
+			$html .= '<div class="notice notice-warning inline"><p>Страница не опубликована. Текст будет записан в неё, но статус страницы не изменится.</p></div>';
+		}
+		$builder = FZ152_Documents::builder( $page );
+		if ( '' !== $builder ) {
+			$html .= '<div class="notice notice-warning inline"><p>Страница создана в конструкторе ' . esc_html( $builder ) . '. Автоматическая публикация её пропустит. Если заменить содержимое вручную, конструктор может продолжить показывать прежний макет.</p></div>';
+		}
+		$missing = FZ152_Documents::missing( $doc );
+		if ( $missing ) {
+			$html .= '<div class="notice notice-warning inline"><p>Для публикации заполните поля: ' . esc_html( implode( ', ', $missing ) ) . '.</p></div>';
+		}
+		return $html;
+	}
+
+	/**
+	 * Renders the document editors.
+	 */
+	private static function render_documents() {
+		$option = FZ152_Settings::OPTION;
+		?>
+		<details class="fz152-placeholders">
+		<summary><strong>Подстановки в шаблонах</strong></summary>
+		<p>Нажмите на подстановку, чтобы вставить её в последний выбранный шаблон.</p>
+		<table class="widefat striped fz152-help">
+			<tbody>
+				<?php foreach ( FZ152_Documents::placeholders() as $name => $def ) : ?>
+					<tr><td><button type="button" class="button-link fz152-insert" data-token="<?php echo esc_attr( '{' . $name . '}' ); ?>"><code><?php echo esc_html( '{' . $name . '}' ); ?></code></button></td><td><?php echo esc_html( $def[1] ); ?></td></tr>
+				<?php endforeach; ?>
+				<tr><td><code>{privacy}текст{/privacy}</code></td><td>Ссылка на страницу политики. Так же работают {consent}, {offer} и {site}.</td></tr>
+				<tr><td><code>{if_address}…{/if_address}</code></td><td>Выводит фрагмент, только если значение заполнено. Вместо address можно указать любую подстановку.</td></tr>
+			</tbody>
+		</table>
+		</details>
+
+		<?php foreach ( FZ152_Documents::documents() as $doc => $title ) : ?>
+			<div class="fz152-doc" data-doc="<?php echo esc_attr( $doc ); ?>">
+				<h2><?php echo esc_html( $title ); ?></h2>
+				<div class="fz152-doc__status"><?php echo self::page_status( $doc ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+				<div class="fz152-doc__grid">
+					<div>
+						<label for="fz152_<?php echo esc_attr( $doc ); ?>_template"><strong>Шаблон</strong></label>
+						<textarea id="fz152_<?php echo esc_attr( $doc ); ?>_template" class="fz152-doc__template code" name="<?php echo esc_attr( $option . '[' . $doc . '_template]' ); ?>" rows="24" data-default="<?php echo esc_attr( FZ152_Documents::default_template( $doc ) ); ?>"><?php echo esc_textarea( FZ152_Documents::template( $doc ) ); ?></textarea>
+						<p class="description">Можно использовать HTML-разметку или обычный текст с абзацами через пустую строку.</p>
+						<p>
+							<button type="button" class="button fz152-doc__preview-btn">Предпросмотр</button>
+							<button type="button" class="button fz152-doc__reset">Сбросить шаблон</button>
+						</p>
+					</div>
+					<div>
+						<strong>Предпросмотр</strong>
+						<div class="fz152-doc__preview" aria-live="polite"><?php echo FZ152_Documents::render( $doc, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+					</div>
+				</div>
+				<p>
+					<label><input type="checkbox" id="fz152_<?php echo esc_attr( $doc ); ?>_autopublish" name="<?php echo esc_attr( $option . '[' . $doc . '_autopublish]' ); ?>" value="1" <?php checked( 1, (int) FZ152_Settings::get( $doc . '_autopublish' ) ); ?>> Автоматически публиковать текст на странице при каждом сохранении настроек</label>
+				</p>
+				<p>
+					<button type="submit" class="button button-secondary fz152-doc__publish" name="fz152_publish" value="<?php echo esc_attr( $doc ); ?>">Сохранить и опубликовать на странице</button>
+				</p>
+				<?php
+				$page = FZ152_Documents::find_page( $doc );
+				if ( ! is_wp_error( $page ) && '' !== FZ152_Documents::builder( $page ) ) :
+					?>
+					<p><label><input type="checkbox" name="fz152_force_builder[<?php echo esc_attr( $doc ); ?>]" value="1"> Всё равно заменить содержимое страницы, созданной в конструкторе (только для ручной публикации)</label></p>
+				<?php endif; ?>
+				<p class="description">Публикация заменяет содержимое страницы. Прежний текст сохраняется в редакциях страницы.</p>
+			</div>
+		<?php endforeach; ?>
+		<?php
 	}
 
 	/**
@@ -69,6 +238,10 @@ class FZ152_Admin {
 					'privacy_url'    => array( 'url', 'Адрес страницы политики конфиденциальности', 'Если поле пустое, ссылка в баннере не выводится, а в формах остаётся обычный текст.' ),
 					'consent_url'    => array( 'url', 'Адрес страницы согласия на обработку персональных данных', 'Если поле пустое, ссылка в баннере не выводится, а в формах остаётся обычный текст.' ),
 					'operator_email' => array( 'email', 'Email оператора персональных данных', 'Адрес владельца сайта для связи.' ),
+					'operator_address' => array( 'text', 'Адрес оператора', 'Используется в документах. Пустые необязательные поля в шаблонах по умолчанию не выводятся.' ),
+					'operator_inn'   => array( 'text', 'ИНН', '' ),
+					'operator_ogrn'  => array( 'text', 'ОГРН или ОГРНИП', '' ),
+					'operator_phone' => array( 'text', 'Телефон оператора', '' ),
 				),
 			),
 			'banner'     => array(
@@ -123,6 +296,16 @@ class FZ152_Admin {
 					'form_text'       => array( 'textarea', 'Текст уведомления в формах', 'Ссылки: {consent}текст{/consent} — страница согласия, {privacy}текст{/privacy} — страница политики. Если адрес страницы не задан, выводится обычный текст.' ),
 					'form_error'      => array( 'text', 'Сообщение, если флажок не отмечен', '' ),
 					'form_exclusions' => array( 'list', 'Исключённые формы', 'CSS-селекторы форм, по одному в строке, например #my-form или .cart. Формы поиска и входа на сайт исключены по умолчанию.' ),
+				),
+			),
+			'documents'  => array(
+				'title'  => 'Документы',
+				'fields' => array(
+					'data_categories' => array( 'textarea', 'Перечень персональных данных', 'Какие данные собирают формы сайта.' ),
+					'purposes'        => array( 'textarea', 'Цели обработки', 'По одной цели в строке.' ),
+					'processors'      => array( 'textarea', 'Обработка по поручению оператора', 'Кто обрабатывает данные по поручению оператора.' ),
+					'retention'       => array( 'textarea', 'Срок обработки', 'Продолжение фразы «персональные данные обрабатываются…».' ),
+					'offer_url'       => array( 'url', 'Адрес страницы публичной оферты', 'Необязательно. Если поле пустое, упоминания оферты в шаблонах по умолчанию не выводятся.' ),
 				),
 			),
 		);
@@ -264,6 +447,7 @@ class FZ152_Admin {
 		wp_enqueue_style( 'wp-color-picker' );
 		wp_enqueue_style( 'fz152-admin', FZ152_URL . 'assets/admin.css', array(), FZ152_VERSION );
 		wp_enqueue_script( 'fz152-admin', FZ152_URL . 'assets/admin.js', array( 'jquery', 'wp-color-picker' ), FZ152_VERSION, true );
+		wp_add_inline_script( 'fz152-admin', 'window.fz152Admin = ' . wp_json_encode( array( 'nonce' => wp_create_nonce( 'fz152_preview' ) ) ) . ';', 'before' );
 	}
 
 	/**
@@ -284,9 +468,19 @@ class FZ152_Admin {
 			</nav>
 			<form method="post" action="options.php">
 				<?php settings_fields( FZ152_Settings::OPTION ); ?>
+				<?php // Default submit, so pressing Enter never triggers publishing. ?>
+				<button type="submit" class="screen-reader-text" tabindex="-1" aria-hidden="true">Сохранить настройки</button>
 				<?php foreach ( array_keys( self::sections() ) as $id ) : ?>
 					<div class="fz152-tab" id="fz152-tab-<?php echo esc_attr( $id ); ?>">
+						<?php if ( 'documents' === $id ) : ?>
+							<div class="notice notice-info inline fz152-review"><p>Шаблоны документов — это заготовки. Перед публикацией проверьте их и приведите в соответствие с тем, как вы обрабатываете персональные данные. При необходимости покажите их юристу.</p></div>
+						<?php endif; ?>
 						<?php do_settings_sections( self::PAGE . '-' . $id ); ?>
+						<?php
+						if ( 'documents' === $id ) {
+							self::render_documents();
+						}
+						?>
 					</div>
 				<?php endforeach; ?>
 				<div class="fz152-tab" id="fz152-tab-shortcodes">
