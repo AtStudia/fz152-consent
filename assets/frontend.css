@@ -337,6 +337,18 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 	filter: none !important;
 }
 
+/* Themes such as OceanWP draw their own checkmark on top of the native one. */
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]::before,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]::after,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:checked::before,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:checked::after {
+	content: none !important;
+	display: none !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+	filter: none !important;
+}
+
 .fz152-consent input.fz152-consent__checkbox[type="checkbox"]:focus {
 	outline: 2px solid var(--fz152-accept-bg, #1565e0) !important;
 	outline-offset: 1px !important;
