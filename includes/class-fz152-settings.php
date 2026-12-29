@@ -36,6 +36,21 @@ class FZ152_Settings {
 			'privacy_url'     => '',
 			'consent_url'     => '',
 			'operator_email'  => '',
+			'operator_address' => '',
+			'operator_inn'    => '',
+			'operator_ogrn'   => '',
+			'operator_phone'  => '',
+
+			// Documents.
+			'data_categories' => 'фамилия, имя, отчество, номер телефона, адрес электронной почты',
+			'purposes'        => "обработка заявок и обращений, направленных через Сайт;\nобратная связь с Субъектом персональных данных;\nзаключение и исполнение договоров.",
+			'processors'      => 'партнёры и поставщики услуг Оператора, в том числе хостинг-провайдер и сервис веб-аналитики Яндекс.Метрика',
+			'retention'       => 'до достижения целей обработки или до отзыва согласия, если иной срок не установлен законодательством Российской Федерации',
+			'offer_url'       => '',
+			'privacy_template' => '',
+			'consent_template' => '',
+			'privacy_autopublish' => 0,
+			'consent_autopublish' => 0,
 
 			// Banner.
 			'banner_title'    => 'Использование файлов cookie и Яндекс.Метрики',
@@ -141,6 +156,15 @@ class FZ152_Settings {
 	}
 
 	/**
+	 * Temporarily replaces the cached settings, for previews.
+	 *
+	 * @param array $values Settings.
+	 */
+	public static function override( array $values ) {
+		self::$cache = wp_parse_args( $values, self::defaults() );
+	}
+
+	/**
 	 * Clears the cache.
 	 */
 	public static function flush() {
@@ -202,7 +226,25 @@ class FZ152_Settings {
 			}
 		}
 
-		foreach ( array( 'site_url', 'privacy_url', 'consent_url' ) as $key ) {
+		foreach ( array( 'operator_address', 'operator_inn', 'operator_ogrn', 'operator_phone' ) as $key ) {
+			$out[ $key ] = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? sanitize_text_field( (string) $input[ $key ] ) : '';
+		}
+
+		foreach ( array( 'data_categories', 'purposes', 'processors', 'retention' ) as $key ) {
+			$value       = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? trim( sanitize_textarea_field( (string) $input[ $key ] ) ) : '';
+			$out[ $key ] = '' === $value ? $defaults[ $key ] : $value;
+		}
+
+		foreach ( array( 'privacy', 'consent' ) as $doc ) {
+			$key         = $doc . '_template';
+			$value       = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? FZ152_Documents::sanitize_template( (string) $input[ $key ] ) : '';
+			$out[ $key ] = ( '' === $value || FZ152_Documents::sanitize_template( FZ152_Documents::default_template( $doc ) ) === $value ) ? '' : $value;
+
+			$key         = $doc . '_autopublish';
+			$out[ $key ] = empty( $input[ $key ] ) ? 0 : 1;
+		}
+
+		foreach ( array( 'site_url', 'privacy_url', 'consent_url', 'offer_url' ) as $key ) {
 			$value       = isset( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '';
 			$out[ $key ] = '' === $value ? '' : esc_url_raw( $value, array( 'http', 'https' ) );
 			if ( '' !== $value && '' === $out[ $key ] ) {

@@ -180,8 +180,8 @@ class FZ152_Frontend {
 					<?php endif; ?>
 				</div>
 				<div class="fz152-banner__actions">
-					<button type="button" class="fz152-btn fz152-btn--reject" data-fz152-action="rejected"><?php echo esc_html( $s['reject_label'] ); ?></button>
 					<button type="button" class="fz152-btn fz152-btn--accept" data-fz152-action="accepted"><?php echo esc_html( $s['accept_label'] ); ?></button>
+					<button type="button" class="fz152-btn fz152-btn--reject" data-fz152-action="rejected"><?php echo esc_html( $s['reject_label'] ); ?></button>
 				</div>
 			</div>
 		</div>

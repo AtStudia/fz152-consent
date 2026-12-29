@@ -14,3 +14,73 @@
 	width: 280px;
 	white-space: nowrap;
 }
+
+.fz152-admin .fz152-review {
+	max-width: 1000px;
+}
+
+.fz152-doc {
+	max-width: 1400px;
+	margin-top: 32px;
+	padding-top: 8px;
+	border-top: 1px solid #c3c4c7;
+}
+
+.fz152-doc__status .notice {
+	margin: 8px 0;
+	max-width: 1000px;
+}
+
+.fz152-doc__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+	gap: 20px;
+	margin-top: 12px;
+}
+
+.fz152-doc__template {
+	display: block;
+	width: 100%;
+	height: 520px;
+	margin-top: 6px;
+	font-size: 12px;
+}
+
+.fz152-doc__preview {
+	box-sizing: border-box;
+	height: 520px;
+	margin-top: 6px;
+	padding: 8px 20px;
+	overflow: auto;
+	background: #fff;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.fz152-doc__preview ul {
+	list-style: disc;
+	margin-left: 20px;
+}
+
+.fz152-doc__preview ol {
+	margin-left: 20px;
+}
+
+.fz152-doc__preview h2 {
+	font-size: 18px;
+}
+
+.fz152-doc__preview mark {
+	background: #fcf0c3;
+}
+
+#fz152-tab-documents .form-table textarea {
+	height: 70px;
+}
+
+.fz152-placeholders summary {
+	cursor: pointer;
+	font-size: 14px;
+}
