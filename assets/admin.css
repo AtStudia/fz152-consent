@@ -1,0 +1,16 @@
+.fz152-admin .form-table th {
+	width: 280px;
+}
+
+.fz152-admin .large-text {
+	max-width: 720px;
+}
+
+.fz152-admin .fz152-help {
+	max-width: 900px;
+}
+
+.fz152-admin .fz152-help td:first-child {
+	width: 280px;
+	white-space: nowrap;
+}

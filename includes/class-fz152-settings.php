@@ -1,0 +1,257 @@
+<?php
+/**
+ * Settings storage and defaults.
+ *
+ * @package FZ152_Consent
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Plugin settings.
+ */
+class FZ152_Settings {
+
+	const OPTION = 'fz152_settings';
+
+	/**
+	 * Cached settings.
+	 *
+	 * @var array|null
+	 */
+	private static $cache = null;
+
+	/**
+	 * Default values.
+	 *
+	 * @return array
+	 */
+	public static function defaults() {
+		return array(
+			// Operator.
+			'operator_name'   => '',
+			'site_url'        => '',
+			'privacy_url'     => '',
+			'consent_url'     => '',
+			'operator_email'  => '',
+
+			// Banner.
+			'banner_title'    => 'Использование файлов cookie и Яндекс.Метрики',
+			'banner_text'     => 'Продолжая использовать этот сайт, вы соглашаетесь с условиями обработки cookie-файлов и пользовательских данных с помощью Яндекс.Метрики, необходимых для аналитики и улучшения качества работы сайта. Запретить эти действия можно в настройках браузера или нажав кнопку «отклонить».',
+			'reject_label'    => 'отклонить',
+			'accept_label'    => 'Принять все',
+			'privacy_label'   => 'Политика конфиденциальности',
+			'consent_label'   => 'Согласие на обработку персональных данных',
+			'analytics_mode'  => 'opt_in',
+			'consent_days'    => 365,
+			'show_reopen'     => 1,
+			'reopen_label'    => 'Настройки cookie',
+			'extra_scripts'   => '',
+			'allowed_cookies' => '',
+
+			// Appearance.
+			'position'        => 'bottom-right',
+			'bg_color'        => '#ffffff',
+			'text_color'      => '#2b2b2b',
+			'link_color'      => '#1565e0',
+			'accept_bg'       => '#1565e0',
+			'accept_text'     => '#ffffff',
+			'reject_bg'       => '#ffffff',
+			'reject_text'     => '#1565e0',
+			'reject_border'   => '#1565e0',
+			'width'           => 440,
+			'font_size'       => 15,
+			'title_size'      => 19,
+			'padding'         => 24,
+			'radius'          => 8,
+			'button_radius'   => 4,
+			'offset'          => 20,
+
+			// Forms.
+			'form_text'       => 'Отправляя форму, я даю {consent}согласие{/consent} на обработку моих персональных данных в соответствии с {privacy}Политикой{/privacy} по обработке персональных данных',
+			'form_error'      => 'Подтвердите согласие на обработку персональных данных.',
+			'form_exclusions' => '',
+		);
+	}
+
+	/**
+	 * Integer fields with [min, max].
+	 *
+	 * @return array
+	 */
+	public static function int_fields() {
+		return array(
+			'consent_days'  => array( 1, 3650 ),
+			'width'         => array( 260, 1200 ),
+			'font_size'     => array( 10, 28 ),
+			'title_size'    => array( 12, 40 ),
+			'padding'       => array( 0, 80 ),
+			'radius'        => array( 0, 60 ),
+			'button_radius' => array( 0, 60 ),
+			'offset'        => array( 0, 200 ),
+		);
+	}
+
+	/**
+	 * Banner positions.
+	 *
+	 * @return array
+	 */
+	public static function positions() {
+		return array(
+			'bottom-right'  => 'Снизу справа',
+			'bottom-left'   => 'Снизу слева',
+			'bottom-center' => 'Снизу по центру',
+			'top-right'     => 'Сверху справа',
+			'top-left'      => 'Сверху слева',
+			'top-center'    => 'Сверху по центру',
+			'center'        => 'По центру экрана',
+			'bottom-bar'    => 'Полосой внизу на всю ширину',
+			'top-bar'       => 'Полосой вверху на всю ширину',
+		);
+	}
+
+	/**
+	 * Returns all settings merged with defaults.
+	 *
+	 * @return array
+	 */
+	public static function all() {
+		if ( null === self::$cache ) {
+			$saved       = get_option( self::OPTION, array() );
+			self::$cache = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		}
+		return self::$cache;
+	}
+
+	/**
+	 * Returns one setting.
+	 *
+	 * @param string $key Setting key.
+	 * @return mixed
+	 */
+	public static function get( $key ) {
+		$all = self::all();
+		if ( 'site_url' === $key && '' === (string) $all['site_url'] ) {
+			return home_url( '/' );
+		}
+		return isset( $all[ $key ] ) ? $all[ $key ] : '';
+	}
+
+	/**
+	 * Clears the cache.
+	 */
+	public static function flush() {
+		self::$cache = null;
+	}
+
+	/**
+	 * Splits a newline-separated option into a list.
+	 *
+	 * @param string $key Setting key.
+	 * @return string[]
+	 */
+	public static function lines( $key ) {
+		$lines = preg_split( '/\r\n|\r|\n/', (string) self::get( $key ) );
+		return array_values( array_filter( array_map( 'trim', $lines ), 'strlen' ) );
+	}
+
+	/**
+	 * HTML allowed in customizable texts.
+	 *
+	 * @return array
+	 */
+	public static function allowed_html() {
+		return array(
+			'a'      => array(
+				'href'   => true,
+				'target' => true,
+				'rel'    => true,
+			),
+			'br'     => array(),
+			'strong' => array(),
+			'b'      => array(),
+			'em'     => array(),
+			'i'      => array(),
+			'p'      => array(),
+		);
+	}
+
+	/**
+	 * Sanitizes submitted settings.
+	 *
+	 * @param mixed $input Raw input.
+	 * @return array
+	 */
+	public static function sanitize( $input ) {
+		$defaults = self::defaults();
+		$current  = self::all();
+
+		if ( ! current_user_can( 'manage_options' ) || ! is_array( $input ) ) {
+			return $current;
+		}
+
+		$out = $defaults;
+
+		foreach ( array( 'operator_name', 'reject_label', 'accept_label', 'privacy_label', 'consent_label', 'reopen_label', 'form_error' ) as $key ) {
+			$out[ $key ] = isset( $input[ $key ] ) ? sanitize_text_field( $input[ $key ] ) : $defaults[ $key ];
+			if ( 'operator_name' !== $key && '' === $out[ $key ] ) {
+				$out[ $key ] = $defaults[ $key ];
+			}
+		}
+
+		foreach ( array( 'site_url', 'privacy_url', 'consent_url' ) as $key ) {
+			$value       = isset( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '';
+			$out[ $key ] = '' === $value ? '' : esc_url_raw( $value, array( 'http', 'https' ) );
+			if ( '' !== $value && '' === $out[ $key ] ) {
+				add_settings_error( self::OPTION, $key, 'Указан некорректный адрес. Используйте ссылку, начинающуюся с https://.' );
+			}
+		}
+
+		$email = isset( $input['operator_email'] ) ? trim( (string) $input['operator_email'] ) : '';
+		if ( '' !== $email && ! is_email( $email ) ) {
+			add_settings_error( self::OPTION, 'operator_email', 'Указан некорректный адрес электронной почты.' );
+			$out['operator_email'] = $current['operator_email'];
+		} else {
+			$out['operator_email'] = sanitize_email( $email );
+		}
+
+		foreach ( array( 'banner_title', 'banner_text', 'form_text' ) as $key ) {
+			$value       = isset( $input[ $key ] ) ? (string) $input[ $key ] : $defaults[ $key ];
+			$value       = trim( wp_kses( $value, self::allowed_html() ) );
+			$out[ $key ] = '' === $value ? $defaults[ $key ] : $value;
+		}
+
+		foreach ( array( 'extra_scripts', 'allowed_cookies', 'form_exclusions' ) as $key ) {
+			$value = isset( $input[ $key ] ) ? (string) $input[ $key ] : '';
+			$lines = array();
+			foreach ( preg_split( '/\r\n|\r|\n/', $value ) as $line ) {
+				// CSS selectors may contain ">", which sanitize_text_field keeps.
+				$line = trim( wp_strip_all_tags( $line ) );
+				if ( '' !== $line ) {
+					$lines[] = wp_check_invalid_utf8( $line, true );
+				}
+			}
+			$out[ $key ] = implode( "\n", $lines );
+		}
+
+		$out['analytics_mode'] = ( isset( $input['analytics_mode'] ) && 'opt_out' === $input['analytics_mode'] ) ? 'opt_out' : 'opt_in';
+		$out['position']       = ( isset( $input['position'] ) && isset( self::positions()[ $input['position'] ] ) ) ? $input['position'] : $defaults['position'];
+		$out['show_reopen']    = empty( $input['show_reopen'] ) ? 0 : 1;
+
+		foreach ( array( 'bg_color', 'text_color', 'link_color', 'accept_bg', 'accept_text', 'reject_bg', 'reject_text', 'reject_border' ) as $key ) {
+			$color       = isset( $input[ $key ] ) ? sanitize_hex_color( (string) $input[ $key ] ) : '';
+			$out[ $key ] = $color ? $color : $defaults[ $key ];
+		}
+
+		foreach ( self::int_fields() as $key => $range ) {
+			$value       = isset( $input[ $key ] ) ? absint( $input[ $key ] ) : $defaults[ $key ];
+			$out[ $key ] = max( $range[0], min( $range[1], $value ) );
+		}
+
+		self::flush();
+		return $out;
+	}
+}

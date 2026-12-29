@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HEADER=$(sed -n 's/^ \* Version: *//p' fz152-consent.php | tr -d '\r')
+          CONST=$(sed -n "s/^define( 'FZ152_VERSION', '\(.*\)' );/\1/p" fz152-consent.php | tr -d '\r')
+          STABLE=$(sed -n 's/^Stable tag: *//p' readme.txt | tr -d '\r')
+          if [ "$TAG" != "$HEADER" ] || [ "$TAG" != "$CONST" ] || [ "$TAG" != "$STABLE" ]; then
+            echo "::error::Tag $TAG does not match plugin header ($HEADER), FZ152_VERSION ($CONST) or readme.txt ($STABLE)"
+            exit 1
+          fi
+
+      - name: Lint PHP
+        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Build fz152-consent.zip
+        run: |
+          mkdir -p build/fz152-consent
+          cp -r fz152-consent.php index.php readme.txt includes assets build/fz152-consent/
+          cd build
+          zip -rq ../fz152-consent.zip fz152-consent
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" fz152-consent.zip --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
