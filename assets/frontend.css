@@ -281,11 +281,15 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 	width: 100%;
 	max-width: 100%;
 	clear: both;
-	margin: 12px 0 0 !important;
+	margin: 12px 0 var(--fz152-inset-bottom, 0px) !important;
 	padding: 0;
 	font-size: 0.92em;
 	line-height: 1.45;
 	text-align: left;
+}
+
+.fz152-consent.fz152-consent--elementor {
+	padding: 0 var(--fz152-inset-right, 0px) 0 var(--fz152-inset-left, 0px) !important;
 }
 
 .fz152-consent .fz152-consent__row {
@@ -309,6 +313,7 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 	height: 18px !important;
 	min-height: 18px !important;
 	margin: 1px 0 0 !important;
+	margin-inline-start: 3px !important;
 	padding: 0 !important;
 	clip: auto !important;
 	clip-path: none !important;
@@ -316,6 +321,41 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 	pointer-events: auto !important;
 	accent-color: var(--fz152-accept-bg, #1565e0);
 	cursor: pointer;
+}
+
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"],
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:hover,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:focus,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:active,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:checked,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:disabled,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:valid,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:invalid {
+	-webkit-box-shadow: none !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+	filter: none !important;
+}
+
+/* Themes such as OceanWP draw their own checkmark on top of the native one. */
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]::before,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]::after,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:checked::before,
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:checked::after {
+	content: none !important;
+	display: none !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+	filter: none !important;
+}
+
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:focus {
+	outline: 2px solid var(--fz152-accept-bg, #1565e0) !important;
+	outline-offset: 1px !important;
+}
+
+.fz152-consent input.fz152-consent__checkbox[type="checkbox"]:focus:not(:focus-visible) {
+	outline: none !important;
 }
 
 .fz152-consent label.fz152-consent__label {
@@ -350,13 +390,20 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 }
 
 .fz152-consent .fz152-consent__error {
-	margin: 6px 0 0 26px;
+	margin: 6px 0 0;
+	margin-inline-start: 29px;
 	color: #c62828;
 	font-size: 0.95em;
 	line-height: 1.35;
 }
 
-.fz152-consent--error input.fz152-consent__checkbox {
-	outline: 2px solid #c62828;
-	outline-offset: 1px;
+.fz152-consent--error input.fz152-consent__checkbox[type="checkbox"],
+.fz152-consent--error input.fz152-consent__checkbox[type="checkbox"]:focus {
+	outline: 2px solid #c62828 !important;
+	outline-offset: 1px !important;
+}
+
+.fz152-consent--error input.fz152-consent__checkbox[type="checkbox"]:focus:not(:focus-visible) {
+	outline: 2px solid #c62828 !important;
+	outline-offset: 1px !important;
 }

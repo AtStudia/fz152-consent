@@ -287,6 +287,32 @@
 		return true;
 	}
 
+	function inset( value ) {
+		var n = parseFloat( value ) || 0;
+		return ( n < 0 ? -n : 0 ) + 'px';
+	}
+
+	// Elementor forms use negative margins on the fields wrapper, which would push the notice outside the form.
+	function fitElementor( box ) {
+		var host = box.parentElement;
+		if ( ! host || ! ( host.classList.contains( 'elementor-form-fields-wrapper' ) || host.classList.contains( 'e-form__step' ) ) ) {
+			return;
+		}
+		var wrapper = host.closest( '.elementor-form-fields-wrapper' );
+		if ( ! wrapper ) {
+			return;
+		}
+		var cs = w.getComputedStyle( wrapper );
+		box.classList.add( 'fz152-consent--elementor' );
+		box.style.setProperty( '--fz152-inset-left', inset( cs.marginLeft ) );
+		box.style.setProperty( '--fz152-inset-right', inset( cs.marginRight ) );
+		box.style.setProperty( '--fz152-inset-bottom', inset( cs.marginBottom ) );
+	}
+
+	function refitElementor() {
+		Array.prototype.forEach.call( d.querySelectorAll( '.elementor-form-fields-wrapper [data-fz152-consent]' ), fitElementor );
+	}
+
 	function place( form, submit, box ) {
 		var anchor = submit;
 		var parent = anchor.parentElement;
@@ -306,6 +332,7 @@
 		}
 
 		anchor.insertAdjacentElement( 'afterend', box );
+		fitElementor( box );
 
 		var host = box.parentElement;
 		if ( host ) {
@@ -494,6 +521,8 @@
 
 	function initForms() {
 		scan( d );
+		w.addEventListener( 'load', refitElementor );
+		w.addEventListener( 'resize', refitElementor );
 
 		var pending = false;
 		var observer = new MutationObserver( function ( records ) {
