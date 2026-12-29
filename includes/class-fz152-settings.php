@@ -46,13 +46,13 @@ class FZ152_Settings {
 			'consent_label'   => 'Согласие на обработку персональных данных',
 			'analytics_mode'  => 'opt_in',
 			'consent_days'    => 365,
-			'show_reopen'     => 1,
+			'show_reopen'     => 0,
 			'reopen_label'    => 'Настройки cookie',
 			'extra_scripts'   => '',
 			'allowed_cookies' => '',
 
 			// Appearance.
-			'position'        => 'bottom-right',
+			'position'        => 'bottom-left',
 			'bg_color'        => '#ffffff',
 			'text_color'      => '#2b2b2b',
 			'link_color'      => '#1565e0',
