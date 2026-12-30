@@ -235,8 +235,8 @@ class FZ152_Admin {
 				'fields' => array(
 					'operator_name'  => array( 'text', 'ФИО или название организации', '' ),
 					'site_url'       => array( 'url', 'Адрес сайта', 'Если поле пустое, используется адрес этого сайта: ' . home_url( '/' ) ),
-					'privacy_url'    => array( 'url', 'Адрес страницы политики конфиденциальности', 'Если поле пустое, ссылка в баннере не выводится, а в формах остаётся обычный текст.' ),
-					'consent_url'    => array( 'url', 'Адрес страницы согласия на обработку персональных данных', 'Если поле пустое, ссылка в баннере не выводится, а в формах остаётся обычный текст.' ),
+					'privacy_url'    => array( 'url', 'Адрес страницы политики конфиденциальности', 'Если поле пустое, используется адрес на этом сайте: ' . FZ152_Settings::default_page_url( 'privacy_url' ) ),
+					'consent_url'    => array( 'url', 'Адрес страницы согласия на обработку персональных данных', 'Если поле пустое, используется адрес на этом сайте: ' . FZ152_Settings::default_page_url( 'consent_url' ) ),
 					'operator_email' => array( 'email', 'Email оператора персональных данных', 'Адрес владельца сайта для связи.' ),
 					'operator_address' => array( 'text', 'Адрес оператора', 'Используется в документах. Пустые необязательные поля в шаблонах по умолчанию не выводятся.' ),
 					'operator_inn'   => array( 'text', 'ИНН', '' ),
@@ -369,6 +369,9 @@ class FZ152_Admin {
 		$type  = $field[0];
 		$all   = FZ152_Settings::all();
 		$value = $all[ $key ];
+		if ( in_array( $key, array( 'privacy_url', 'consent_url' ), true ) && ! FZ152_Settings::has_saved_url( $key ) ) {
+			$value = '';
+		}
 		$id    = 'fz152_' . $key;
 		$name  = FZ152_Settings::OPTION . '[' . $key . ']';
 
@@ -441,7 +444,7 @@ class FZ152_Admin {
 					esc_attr( $id ),
 					esc_attr( $name ),
 					esc_attr( $value ),
-					esc_attr( 'site_url' === $key ? home_url( '/' ) : '' )
+					esc_attr( 'site_url' === $key ? home_url( '/' ) : FZ152_Settings::default_page_url( $key ) )
 				);
 		}
 
