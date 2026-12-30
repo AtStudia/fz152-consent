@@ -171,20 +171,10 @@ class FZ152_Frontend {
 		}
 		self::$footer_printed = true;
 
-		$s     = FZ152_Settings::all();
-		$links = array();
-		if ( '' !== $s['privacy_url'] ) {
-			$links[] = '<a href="' . esc_url( $s['privacy_url'] ) . '">' . esc_html( $s['privacy_label'] ) . '</a>';
-		}
-		if ( '' !== $s['consent_url'] ) {
-			$links[] = '<a href="' . esc_url( $s['consent_url'] ) . '">' . esc_html( $s['consent_label'] ) . '</a>';
-		}
+		$s = FZ152_Settings::all();
 		?>
 		<div id="fz152-footer-notice" class="fz152-footer-notice">
 			<div class="fz152-footer-notice__text"><?php echo FZ152_Text::render( $s['footer_text'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
-			<?php if ( $links ) : ?>
-				<div class="fz152-footer-notice__links"><?php echo implode( ' ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
-			<?php endif; ?>
 		</div>
 		<?php
 	}

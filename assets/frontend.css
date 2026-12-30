@@ -289,14 +289,6 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 	line-height: inherit;
 }
 
-.fz152-footer-notice__links {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 4px 16px;
-	margin-top: 8px;
-}
-
 .fz152-footer-notice a {
 	color: var(--fz152-link, #1565e0);
 	text-decoration: underline;

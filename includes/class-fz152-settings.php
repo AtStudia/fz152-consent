@@ -91,7 +91,7 @@ class FZ152_Settings {
 
 			// Footer.
 			'footer_notice'   => 1,
-			'footer_text'     => 'Продолжая использовать этот сайт, вы соглашаетесь с условиями обработки cookie-файлов и пользовательских данных с помощью Яндекс.Метрики.',
+			'footer_text'     => 'Продолжая использовать этот сайт, вы соглашаетесь с условиями обработки cookie-файлов и пользовательских данных с помощью Яндекс.Метрики. {privacy}Политика конфиденциальности{/privacy} {consent}Согласие на обработку персональных данных{/consent}',
 		);
 	}
 
@@ -142,6 +142,31 @@ class FZ152_Settings {
 	}
 
 	/**
+	 * Previous default footer notice text, before the document links moved into the sentence.
+	 *
+	 * @return string
+	 */
+	public static function previous_footer_text() {
+		return 'Продолжая использовать этот сайт, вы соглашаетесь с условиями обработки cookie-файлов и пользовательских данных с помощью Яндекс.Метрики.';
+	}
+
+	/**
+	 * Replaces a stored copy of the previous default footer notice text.
+	 */
+	public static function maybe_upgrade_footer_text() {
+		$saved = get_option( self::OPTION, array() );
+		if ( ! is_array( $saved ) || empty( $saved['footer_text'] ) || ! is_string( $saved['footer_text'] ) ) {
+			return;
+		}
+		if ( $saved['footer_text'] !== self::previous_footer_text() ) {
+			return;
+		}
+		$saved['footer_text'] = self::defaults()['footer_text'];
+		update_option( self::OPTION, $saved );
+		self::flush();
+	}
+
+	/**
 	 * Replaces a stored copy of the previous default form consent text.
 	 */
 	public static function maybe_upgrade_form_text() {
@@ -168,6 +193,9 @@ class FZ152_Settings {
 			self::$cache = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
 			if ( isset( self::$cache['form_text'] ) && self::previous_form_text() === self::$cache['form_text'] ) {
 				self::$cache['form_text'] = self::defaults()['form_text'];
+			}
+			if ( isset( self::$cache['footer_text'] ) && self::previous_footer_text() === self::$cache['footer_text'] ) {
+				self::$cache['footer_text'] = self::defaults()['footer_text'];
 			}
 		}
 		return self::$cache;
