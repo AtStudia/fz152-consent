@@ -267,6 +267,42 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 	}
 }
 
+/* Footer notice */
+
+.fz152-footer-notice {
+	box-sizing: border-box;
+	max-width: 960px;
+	margin: 24px auto;
+	padding: 0 16px 16px;
+	color: inherit;
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 1.5;
+	text-align: center;
+}
+
+.fz152-footer-notice__text,
+.fz152-footer-notice__text p {
+	margin: 0;
+	color: inherit;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.fz152-footer-notice__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 4px 16px;
+	margin-top: 8px;
+}
+
+.fz152-footer-notice a {
+	color: var(--fz152-link, #1565e0);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
 /* Form consent */
 
 .fz152-consent-host {

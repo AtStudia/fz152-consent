@@ -88,6 +88,10 @@ class FZ152_Settings {
 			'form_text'       => 'Отправляя форму, я даю {consent}согласие{/consent} на обработку моих персональных данных в соответствии с {privacy}Политикой{/privacy} по обработке персональных данных',
 			'form_error'      => 'Подтвердите согласие на обработку персональных данных.',
 			'form_exclusions' => '',
+
+			// Footer.
+			'footer_notice'   => 1,
+			'footer_text'     => 'Продолжая использовать этот сайт, вы соглашаетесь с условиями обработки cookie-файлов и пользовательских данных с помощью Яндекс.Метрики.',
 		);
 	}
 
@@ -260,7 +264,7 @@ class FZ152_Settings {
 			$out['operator_email'] = sanitize_email( $email );
 		}
 
-		foreach ( array( 'banner_title', 'banner_text', 'form_text' ) as $key ) {
+		foreach ( array( 'banner_title', 'banner_text', 'form_text', 'footer_text' ) as $key ) {
 			$value       = isset( $input[ $key ] ) ? (string) $input[ $key ] : $defaults[ $key ];
 			$value       = trim( wp_kses( $value, self::allowed_html() ) );
 			$out[ $key ] = '' === $value ? $defaults[ $key ] : $value;
@@ -282,6 +286,7 @@ class FZ152_Settings {
 		$out['analytics_mode'] = ( isset( $input['analytics_mode'] ) && 'opt_out' === $input['analytics_mode'] ) ? 'opt_out' : 'opt_in';
 		$out['position']       = ( isset( $input['position'] ) && isset( self::positions()[ $input['position'] ] ) ) ? $input['position'] : $defaults['position'];
 		$out['show_reopen']    = empty( $input['show_reopen'] ) ? 0 : 1;
+		$out['footer_notice']  = empty( $input['footer_notice'] ) ? 0 : 1;
 
 		foreach ( array( 'bg_color', 'text_color', 'link_color', 'accept_bg', 'accept_text', 'reject_bg', 'reject_text', 'reject_border' ) as $key ) {
 			$color       = isset( $input[ $key ] ) ? sanitize_hex_color( (string) $input[ $key ] ) : '';
