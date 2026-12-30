@@ -123,6 +123,7 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 #fz152-banner .fz152-banner__actions {
 	display: flex;
 	flex-wrap: wrap;
+	justify-content: center;
 	gap: 10px;
 	margin-top: 18px;
 }
@@ -135,25 +136,28 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 }
 
 #fz152-banner .fz152-btn {
-	flex: 1 1 140px;
+	flex: 0 0 auto;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-height: 44px;
-	width: auto;
+	width: max-content;
+	max-width: 100%;
+	min-width: 0;
 	height: auto;
+	min-height: 0;
 	margin: 0;
-	padding: 10px 16px;
+	padding: var(--fz152-button-padding, 10px);
 	border: 2px solid transparent;
 	border-radius: var(--fz152-button-radius, 4px);
 	box-shadow: none;
 	font-family: inherit;
-	font-size: var(--fz152-font, 15px);
+	font-size: var(--fz152-button-font, 15px);
 	font-weight: 600;
 	line-height: 1.2;
 	letter-spacing: normal;
 	text-transform: none;
 	text-decoration: none;
+	white-space: normal;
 	cursor: pointer;
 	transition: opacity 0.15s ease;
 }
@@ -260,11 +264,6 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 
 	#fz152-banner.fz152-pos-bottom-bar { bottom: 0; }
 	#fz152-banner.fz152-pos-top-bar { top: var(--wp-admin--admin-bar--height, 0px); }
-
-	#fz152-banner .fz152-btn {
-		flex-basis: 120px;
-		padding: 10px 12px;
-	}
 }
 
 /* Footer notice */

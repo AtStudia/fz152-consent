@@ -288,6 +288,8 @@ class FZ152_Admin {
 					'title_size'    => array( 'number', 'Размер заголовка, px', '' ),
 					'radius'        => array( 'number', 'Скругление баннера, px', '' ),
 					'button_radius' => array( 'number', 'Скругление кнопок, px', '' ),
+					'button_font_size' => array( 'number', 'Размер текста кнопок, px', 'Ширина кнопки складывается из размера текста и внутреннего отступа.' ),
+					'button_padding' => array( 'number', 'Внутренний отступ кнопок, px', '' ),
 				),
 			),
 			'footer'     => array(
