@@ -15,6 +15,128 @@ if ( ! defined( 'ABSPATH' ) ) {
 class FZ152_Documents {
 
 	/**
+	 * Pages created on activation: document key => title, slug, menu order, URL setting.
+	 *
+	 * @return array
+	 */
+	public static function activation_pages() {
+		return array(
+			'consent' => array(
+				'title'      => 'Согласие на обработку персональных данных',
+				'slug'       => 'consent-processing-personal-data',
+				'menu_order' => 100,
+				'url_key'    => 'consent_url',
+			),
+			'privacy' => array(
+				'title'      => 'Политика конфиденциальности',
+				'slug'       => 'privacy-policy',
+				'menu_order' => 101,
+				'url_key'    => 'privacy_url',
+			),
+		);
+	}
+
+	/**
+	 * Creates document pages on activation when those slugs are unused.
+	 *
+	 * Existing pages and filled URL settings are left unchanged. A generated
+	 * document is published only to a page created here, and only when the
+	 * operator name and email are filled.
+	 */
+	public static function activate( $network_wide = false ) {
+		unset( $network_wide );
+		foreach ( self::activation_pages() as $doc => $page ) {
+			$post    = self::find_page_by_slug( $page['slug'] );
+			$created = false;
+			if ( ! $post ) {
+				$id = wp_insert_post(
+					array(
+						'post_title'   => $page['title'],
+						'post_name'    => $page['slug'],
+						'post_status'  => 'publish',
+						'post_type'    => 'page',
+						'post_content' => '',
+						'menu_order'   => (int) $page['menu_order'],
+					),
+					true
+				);
+				if ( is_wp_error( $id ) || ! $id ) {
+					continue;
+				}
+				$post    = get_post( $id );
+				$created = true;
+			}
+			if ( ! $post ) {
+				continue;
+			}
+
+			$url = get_permalink( $post );
+			if ( $url && '' === trim( (string) FZ152_Settings::get( $page['url_key'] ) ) ) {
+				self::set_empty_url( $page['url_key'], $url );
+			}
+
+			if ( $created && self::operator_details_filled( $doc ) ) {
+				$content = self::render( $doc );
+				if ( '' !== trim( wp_strip_all_tags( $content ) ) ) {
+					wp_update_post(
+						array(
+							'ID'           => $post->ID,
+							'post_content' => wp_slash( $content ),
+						)
+					);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Finds a page by slug, including unpublished pages.
+	 *
+	 * @param string $slug Page slug.
+	 * @return WP_Post|null
+	 */
+	private static function find_page_by_slug( $slug ) {
+		$pages = get_posts(
+			array(
+				'name'           => $slug,
+				'post_type'      => 'page',
+				'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' ),
+				'posts_per_page' => 1,
+			)
+		);
+		return $pages ? $pages[0] : null;
+	}
+
+	/**
+	 * Saves a document URL only when that setting is empty.
+	 *
+	 * @param string $key Setting key.
+	 * @param string $url Page URL.
+	 */
+	private static function set_empty_url( $key, $url ) {
+		$saved = get_option( FZ152_Settings::OPTION, array() );
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
+		}
+		if ( isset( $saved[ $key ] ) && '' !== trim( (string) $saved[ $key ] ) ) {
+			return;
+		}
+		$saved[ $key ] = esc_url_raw( $url );
+		update_option( FZ152_Settings::OPTION, $saved );
+		FZ152_Settings::flush();
+	}
+
+	/**
+	 * Whether the operator name and email needed for a document are filled.
+	 *
+	 * @param string $doc Document key.
+	 * @return bool
+	 */
+	private static function operator_details_filled( $doc ) {
+		return ! self::missing( $doc );
+	}
+
+	/**
 	 * Available documents.
 	 *
 	 * @return array
