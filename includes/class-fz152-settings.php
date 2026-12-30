@@ -238,7 +238,7 @@ class FZ152_Settings {
 	public static function all() {
 		if ( null === self::$cache ) {
 			$saved       = get_option( self::OPTION, array() );
-			self::$cache = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+			self::$cache = self::with_page_url_defaults( wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() ) );
 			if ( isset( self::$cache['form_text'] ) && self::previous_form_text() === self::$cache['form_text'] ) {
 				self::$cache['form_text'] = self::defaults()['form_text'];
 			}
@@ -269,7 +269,51 @@ class FZ152_Settings {
 	 * @param array $values Settings.
 	 */
 	public static function override( array $values ) {
-		self::$cache = wp_parse_args( $values, self::defaults() );
+		self::$cache = self::with_page_url_defaults( wp_parse_args( $values, self::defaults() ) );
+	}
+
+	/**
+	 * Default document page URL on the current site.
+	 *
+	 * @param string $key Setting key.
+	 * @return string
+	 */
+	public static function default_page_url( $key ) {
+		if ( 'privacy_url' === $key ) {
+			return home_url( '/privacy-policy/' );
+		}
+		if ( 'consent_url' === $key ) {
+			return home_url( '/consent-processing-personal-data/' );
+		}
+		return '';
+	}
+
+	/**
+	 * Whether a URL setting has been saved by the admin.
+	 *
+	 * @param string $key Setting key.
+	 * @return bool
+	 */
+	public static function has_saved_url( $key ) {
+		$saved = get_option( self::OPTION, array() );
+		return is_array( $saved ) && isset( $saved[ $key ] ) && '' !== trim( (string) $saved[ $key ] );
+	}
+
+	/**
+	 * Uses the current-site page URLs when those settings are empty.
+	 *
+	 * Saved URLs are left unchanged. The option itself is not rewritten.
+	 *
+	 * @param array $settings Settings.
+	 * @return array
+	 */
+	private static function with_page_url_defaults( array $settings ) {
+		foreach ( array( 'privacy_url', 'consent_url' ) as $key ) {
+			if ( ! isset( $settings[ $key ] ) || '' === trim( (string) $settings[ $key ] ) ) {
+				$settings[ $key ] = self::default_page_url( $key );
+			}
+		}
+		return $settings;
 	}
 
 	/**

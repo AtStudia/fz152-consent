@@ -71,7 +71,7 @@ class FZ152_Documents {
 			}
 
 			$url = get_permalink( $post );
-			if ( $url && '' === trim( (string) FZ152_Settings::get( $page['url_key'] ) ) ) {
+			if ( $url && ! FZ152_Settings::has_saved_url( $page['url_key'] ) ) {
 				self::set_empty_url( $page['url_key'], $url );
 			}
 
