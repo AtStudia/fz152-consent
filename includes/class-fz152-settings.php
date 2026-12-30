@@ -60,6 +60,7 @@ class FZ152_Settings {
 			'accept_label'    => 'Принять все',
 			'privacy_label'   => 'Политика конфиденциальности',
 			'consent_label'   => 'Согласие на обработку персональных данных',
+			'show_banner_links' => 0,
 			'analytics_mode'  => 'opt_in',
 			'consent_days'    => 365,
 			'show_reopen'     => 0,
@@ -437,6 +438,7 @@ class FZ152_Settings {
 
 		$out['analytics_mode'] = ( isset( $input['analytics_mode'] ) && 'opt_out' === $input['analytics_mode'] ) ? 'opt_out' : 'opt_in';
 		$out['position']       = ( isset( $input['position'] ) && isset( self::positions()[ $input['position'] ] ) ) ? $input['position'] : $defaults['position'];
+		$out['show_banner_links'] = empty( $input['show_banner_links'] ) ? 0 : 1;
 		$out['show_reopen']    = empty( $input['show_reopen'] ) ? 0 : 1;
 		$out['footer_notice']  = empty( $input['footer_notice'] ) ? 0 : 1;
 		$out['footer_border']  = empty( $input['footer_border'] ) ? 0 : 1;
