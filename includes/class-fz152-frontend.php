@@ -172,19 +172,21 @@ class FZ152_Frontend {
 		self::$footer_printed = true;
 
 		$s     = FZ152_Settings::all();
-		$links = array();
-		if ( '' !== $s['privacy_url'] ) {
-			$links[] = '<a href="' . esc_url( $s['privacy_url'] ) . '">' . esc_html( $s['privacy_label'] ) . '</a>';
-		}
-		if ( '' !== $s['consent_url'] ) {
-			$links[] = '<a href="' . esc_url( $s['consent_url'] ) . '">' . esc_html( $s['consent_label'] ) . '</a>';
-		}
+		$bg    = '' !== (string) $s['footer_bg_color'] ? $s['footer_bg_color'] : 'transparent';
+		$align = isset( FZ152_Settings::footer_alignments()[ $s['footer_align'] ] ) ? $s['footer_align'] : 'center';
+		$style = sprintf(
+			'--fz152-footer-font:%1$dpx;--fz152-footer-text:%2$s;--fz152-footer-link:%3$s;--fz152-footer-bg:%4$s;--fz152-footer-align:%5$s;--fz152-footer-padding:%6$dpx;--fz152-footer-border:%7$s;',
+			(int) $s['footer_font_size'],
+			$s['footer_text_color'],
+			$s['footer_link_color'],
+			$bg,
+			$align,
+			(int) $s['footer_padding'],
+			! empty( $s['footer_border'] ) ? '1px solid #e2e2e2' : '0'
+		);
 		?>
-		<div id="fz152-footer-notice" class="fz152-footer-notice">
+		<div id="fz152-footer-notice" class="fz152-footer-notice" style="<?php echo esc_attr( $style ); ?>">
 			<div class="fz152-footer-notice__text"><?php echo FZ152_Text::render( $s['footer_text'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
-			<?php if ( $links ) : ?>
-				<div class="fz152-footer-notice__links"><?php echo implode( ' ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
-			<?php endif; ?>
 		</div>
 		<?php
 	}

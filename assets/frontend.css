@@ -272,13 +272,15 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 .fz152-footer-notice {
 	box-sizing: border-box;
 	max-width: 960px;
-	margin: 24px auto;
-	padding: 0 16px 16px;
-	color: inherit;
+	margin: 16px auto 0;
+	padding: var(--fz152-footer-padding, 12px) 16px;
+	color: var(--fz152-footer-text, #6b6b6b);
+	background: var(--fz152-footer-bg, transparent);
 	font-family: inherit;
-	font-size: 14px;
-	line-height: 1.5;
-	text-align: center;
+	font-size: var(--fz152-footer-font, 13px);
+	line-height: 1.45;
+	text-align: var(--fz152-footer-align, center);
+	border-top: var(--fz152-footer-border, 1px solid #e2e2e2);
 }
 
 .fz152-footer-notice__text,
@@ -289,16 +291,8 @@ body.admin-bar #fz152-banner.fz152-pos-top-bar {
 	line-height: inherit;
 }
 
-.fz152-footer-notice__links {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 4px 16px;
-	margin-top: 8px;
-}
-
 .fz152-footer-notice a {
-	color: var(--fz152-link, #1565e0);
+	color: var(--fz152-footer-link, #5c5c5c);
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
