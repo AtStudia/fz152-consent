@@ -1,7 +1,9 @@
 === Согласие 152-ФЗ ===
+Author: АТ студия
+Author URI: https://atstudia.ru/
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.2.10
+Stable tag: 1.2.11
 License: GPLv2 or later
 
 Баннер согласия на использование cookie и Яндекс.Метрики и обязательное согласие на обработку персональных данных в формах.
@@ -13,6 +15,9 @@ License: GPLv2 or later
 Шорткоды: [fz152_operator], [fz152_site_url], [fz152_email], [fz152_privacy_url], [fz152_consent_url], [fz152_cookie_settings].
 
 == Changelog ==
+
+= 1.2.11 =
+В заголовке плагина и в readme указаны автор «АТ студия» и адрес https://atstudia.ru/.
 
 = 1.2.10 =
 Если адрес страницы политики или согласия не сохранён, используется адрес этой страницы на текущем сайте: /privacy-policy/ и /consent-processing-personal-data/. Уже сохранённый адрес не изменяется.
