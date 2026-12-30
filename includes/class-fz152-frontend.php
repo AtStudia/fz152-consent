@@ -202,11 +202,13 @@ class FZ152_Frontend {
 		}
 		$s     = FZ152_Settings::all();
 		$links = array();
-		if ( '' !== $s['privacy_url'] ) {
-			$links[] = '<a href="' . esc_url( $s['privacy_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $s['privacy_label'] ) . '</a>';
-		}
-		if ( '' !== $s['consent_url'] ) {
-			$links[] = '<a href="' . esc_url( $s['consent_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $s['consent_label'] ) . '</a>';
+		if ( ! empty( $s['show_banner_links'] ) ) {
+			if ( '' !== $s['privacy_url'] ) {
+				$links[] = '<a href="' . esc_url( $s['privacy_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $s['privacy_label'] ) . '</a>';
+			}
+			if ( '' !== $s['consent_url'] ) {
+				$links[] = '<a href="' . esc_url( $s['consent_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $s['consent_label'] ) . '</a>';
+			}
 		}
 		?>
 		<div id="fz152-banner" class="fz152-banner fz152-pos-<?php echo esc_attr( $s['position'] ); ?>" role="dialog" aria-modal="false" aria-labelledby="fz152-banner-title" hidden>
