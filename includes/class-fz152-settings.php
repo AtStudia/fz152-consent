@@ -57,7 +57,7 @@ class FZ152_Settings {
 			'banner_title'    => 'Для улучшения работы сайта, мы используем файлы cookie и Яндекс.Метрику',
 			'banner_text'     => 'Продолжая использовать этот сайт, вы соглашаетесь с условиями обработки cookie-файлов и пользовательских данных с помощью Яндекс.Метрики, необходимых для аналитики и улучшения качества работы сайта. Запретить эти действия можно в настройках браузера или нажав кнопку «отклонить».',
 			'reject_label'    => 'отклонить',
-			'accept_label'    => 'Принять',
+			'accept_label'    => 'Принять и закрыть',
 			'privacy_label'   => 'Политика конфиденциальности',
 			'consent_label'   => 'Согласие на обработку персональных данных',
 			'show_banner_links' => 0,
@@ -262,6 +262,20 @@ class FZ152_Settings {
 	}
 
 	/**
+	 * Banner defaults introduced in version 1.2.14.
+	 *
+	 * Stored copies of the pre-1.2.14 defaults still receive these values.
+	 * Later unsaved defaults, such as accept_label, do not rewrite stored keys.
+	 *
+	 * @return array
+	 */
+	private static function banner_defaults_1_2_14() {
+		$defaults                 = self::defaults();
+		$defaults['accept_label'] = 'Принять';
+		return $defaults;
+	}
+
+	/**
 	 * Replaces stored banner values that are still the previous defaults.
 	 *
 	 * Missing keys are left unset so the current defaults apply. Custom values stay.
@@ -270,7 +284,7 @@ class FZ152_Settings {
 	 * @return array
 	 */
 	private static function with_upgraded_banner_defaults( array $settings ) {
-		$defaults = self::defaults();
+		$defaults = self::banner_defaults_1_2_14();
 		foreach ( self::previous_banner_defaults() as $key => $previous ) {
 			if ( isset( $settings[ $key ] ) && self::is_previous_banner_default( $key, $settings[ $key ] ) ) {
 				$settings[ $key ] = $defaults[ $key ];
