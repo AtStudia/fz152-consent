@@ -54,10 +54,10 @@ class FZ152_Settings {
 			'delete_on_uninstall' => 0,
 
 			// Banner.
-			'banner_title'    => 'Использование файлов cookie и Яндекс.Метрики',
+			'banner_title'    => 'Для улучшения работы сайта, мы используем файлы cookie и Яндекс.Метрику',
 			'banner_text'     => 'Продолжая использовать этот сайт, вы соглашаетесь с условиями обработки cookie-файлов и пользовательских данных с помощью Яндекс.Метрики, необходимых для аналитики и улучшения качества работы сайта. Запретить эти действия можно в настройках браузера или нажав кнопку «отклонить».',
 			'reject_label'    => 'отклонить',
-			'accept_label'    => 'Принять все',
+			'accept_label'    => 'Принять',
 			'privacy_label'   => 'Политика конфиденциальности',
 			'consent_label'   => 'Согласие на обработку персональных данных',
 			'show_banner_links' => 0,
@@ -69,24 +69,24 @@ class FZ152_Settings {
 			'allowed_cookies' => '',
 
 			// Appearance.
-			'position'        => 'bottom-left',
+			'position'        => 'bottom-center',
 			'bg_color'        => '#ffffff',
 			'text_color'      => '#2b2b2b',
 			'link_color'      => '#1565e0',
 			'accept_bg'       => '#1565e0',
 			'accept_text'     => '#ffffff',
 			'reject_bg'       => '#ffffff',
-			'reject_text'     => '#1565e0',
-			'reject_border'   => '#1565e0',
-			'width'           => 440,
+			'reject_text'     => '#bfbfbf',
+			'reject_border'   => '#bfbfbf',
+			'width'           => 550,
 			'font_size'       => 15,
-			'title_size'      => 19,
-			'padding'         => 24,
+			'title_size'      => 18,
+			'padding'         => 25,
 			'radius'          => 8,
 			'button_radius'   => 4,
-			'button_font_size' => 15,
-			'button_padding'  => 10,
-			'offset'          => 20,
+			'button_font_size' => 16,
+			'button_padding'  => 8,
+			'offset'          => 15,
 
 			// Forms.
 			'form_text'       => 'Отправляя форму, я даю {consent}согласие{/consent} на обработку моих персональных данных в соответствии с {privacy}политикой{/privacy} по обработке персональных данных',
@@ -220,6 +220,82 @@ class FZ152_Settings {
 	}
 
 	/**
+	 * Banner defaults from before version 1.2.14.
+	 *
+	 * @return array
+	 */
+	public static function previous_banner_defaults() {
+		return array(
+			'banner_title'     => 'Использование файлов cookie и Яндекс.Метрики',
+			'accept_label'     => 'Принять все',
+			'position'         => 'bottom-left',
+			'reject_text'      => '#1565e0',
+			'reject_border'    => '#1565e0',
+			'width'            => 440,
+			'title_size'       => 19,
+			'padding'          => 24,
+			'button_font_size' => 15,
+			'button_padding'   => 10,
+			'offset'           => 20,
+		);
+	}
+
+	/**
+	 * Whether a stored banner value is still the previous default.
+	 *
+	 * @param string $key   Setting key.
+	 * @param mixed  $value Stored value.
+	 * @return bool
+	 */
+	private static function is_previous_banner_default( $key, $value ) {
+		$previous = self::previous_banner_defaults();
+		if ( ! isset( $previous[ $key ] ) ) {
+			return false;
+		}
+		if ( is_int( $previous[ $key ] ) ) {
+			return is_numeric( $value ) && (int) $value === $previous[ $key ];
+		}
+		if ( in_array( $key, array( 'reject_text', 'reject_border' ), true ) ) {
+			return is_string( $value ) && strtolower( $value ) === $previous[ $key ];
+		}
+		return $value === $previous[ $key ];
+	}
+
+	/**
+	 * Replaces stored banner values that are still the previous defaults.
+	 *
+	 * Missing keys are left unset so the current defaults apply. Custom values stay.
+	 *
+	 * @param array $settings Settings.
+	 * @return array
+	 */
+	private static function with_upgraded_banner_defaults( array $settings ) {
+		$defaults = self::defaults();
+		foreach ( self::previous_banner_defaults() as $key => $previous ) {
+			if ( isset( $settings[ $key ] ) && self::is_previous_banner_default( $key, $settings[ $key ] ) ) {
+				$settings[ $key ] = $defaults[ $key ];
+			}
+		}
+		return $settings;
+	}
+
+	/**
+	 * Writes the new banner defaults over stored copies of the previous defaults.
+	 */
+	public static function maybe_upgrade_banner_defaults() {
+		$saved = get_option( self::OPTION, array() );
+		if ( ! is_array( $saved ) || empty( $saved ) ) {
+			return;
+		}
+		$updated = self::with_upgraded_banner_defaults( $saved );
+		if ( $updated === $saved ) {
+			return;
+		}
+		update_option( self::OPTION, $updated );
+		self::flush();
+	}
+
+	/**
 	 * Replaces a stored copy of the previous default form consent text.
 	 */
 	public static function maybe_upgrade_form_text() {
@@ -243,7 +319,8 @@ class FZ152_Settings {
 	public static function all() {
 		if ( null === self::$cache ) {
 			$saved       = get_option( self::OPTION, array() );
-			self::$cache = self::with_page_url_defaults( wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() ) );
+			$saved       = is_array( $saved ) ? self::with_upgraded_banner_defaults( $saved ) : array();
+			self::$cache = self::with_page_url_defaults( wp_parse_args( $saved, self::defaults() ) );
 			if ( isset( self::$cache['form_text'] ) && self::previous_form_text() === self::$cache['form_text'] ) {
 				self::$cache['form_text'] = self::defaults()['form_text'];
 			}
