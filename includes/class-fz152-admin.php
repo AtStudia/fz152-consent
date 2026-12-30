@@ -295,6 +295,13 @@ class FZ152_Admin {
 				'fields' => array(
 					'footer_notice' => array( 'checkbox', 'Уведомление в подвале', 'Показывать уведомление в подвале сайта' ),
 					'footer_text'   => array( 'textarea', 'Текст уведомления', 'Ссылки: {privacy}текст{/privacy} — страница политики, {consent}текст{/consent} — страница согласия. Если адрес страницы не задан, выводится обычный текст. Можно использовать подстановки и простую HTML-разметку.' ),
+					'footer_font_size' => array( 'number', 'Размер текста, px', '' ),
+					'footer_text_color' => array( 'color', 'Цвет текста', '' ),
+					'footer_link_color' => array( 'color', 'Цвет ссылок', '' ),
+					'footer_bg_color' => array( 'color', 'Цвет фона', 'Оставьте поле пустым, чтобы фон был прозрачным.' ),
+					'footer_align'  => array( 'select', 'Выравнивание', '', FZ152_Settings::footer_alignments() ),
+					'footer_padding' => array( 'number', 'Внутренний отступ, px', '' ),
+					'footer_border' => array( 'checkbox', 'Верхняя граница', 'Показывать тонкую линию над уведомлением' ),
 				),
 			),
 			'forms'      => array(

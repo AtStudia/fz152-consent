@@ -92,6 +92,13 @@ class FZ152_Settings {
 			// Footer.
 			'footer_notice'   => 1,
 			'footer_text'     => 'Продолжая использовать этот сайт, вы соглашаетесь с условиями обработки cookie-файлов и пользовательских данных с помощью Яндекс.Метрики. {privacy}Политика конфиденциальности{/privacy} {consent}Согласие на обработку персональных данных{/consent}',
+			'footer_font_size' => 13,
+			'footer_text_color' => '#6b6b6b',
+			'footer_link_color' => '#5c5c5c',
+			'footer_bg_color' => '',
+			'footer_align'    => 'center',
+			'footer_padding'  => 12,
+			'footer_border'   => 1,
 		);
 	}
 
@@ -107,9 +114,24 @@ class FZ152_Settings {
 			'font_size'     => array( 10, 28 ),
 			'title_size'    => array( 12, 40 ),
 			'padding'       => array( 0, 80 ),
+			'footer_font_size' => array( 10, 22 ),
+			'footer_padding' => array( 0, 48 ),
 			'radius'        => array( 0, 60 ),
 			'button_radius' => array( 0, 60 ),
 			'offset'        => array( 0, 200 ),
+		);
+	}
+
+	/**
+	 * Footer notice alignments.
+	 *
+	 * @return array
+	 */
+	public static function footer_alignments() {
+		return array(
+			'left'   => 'Слева',
+			'center' => 'По центру',
+			'right'  => 'Справа',
 		);
 	}
 
@@ -343,6 +365,16 @@ class FZ152_Settings {
 		$out['position']       = ( isset( $input['position'] ) && isset( self::positions()[ $input['position'] ] ) ) ? $input['position'] : $defaults['position'];
 		$out['show_reopen']    = empty( $input['show_reopen'] ) ? 0 : 1;
 		$out['footer_notice']  = empty( $input['footer_notice'] ) ? 0 : 1;
+		$out['footer_border']  = empty( $input['footer_border'] ) ? 0 : 1;
+		$out['footer_align']   = ( isset( $input['footer_align'] ) && isset( self::footer_alignments()[ $input['footer_align'] ] ) ) ? $input['footer_align'] : $defaults['footer_align'];
+
+		foreach ( array( 'footer_text_color', 'footer_link_color' ) as $key ) {
+			$color       = isset( $input[ $key ] ) ? sanitize_hex_color( (string) $input[ $key ] ) : '';
+			$out[ $key ] = $color ? $color : $defaults[ $key ];
+		}
+
+		$footer_bg = isset( $input['footer_bg_color'] ) ? trim( (string) $input['footer_bg_color'] ) : '';
+		$out['footer_bg_color'] = '' === $footer_bg ? '' : ( sanitize_hex_color( $footer_bg ) ? sanitize_hex_color( $footer_bg ) : $defaults['footer_bg_color'] );
 
 		foreach ( array( 'bg_color', 'text_color', 'link_color', 'accept_bg', 'accept_text', 'reject_bg', 'reject_text', 'reject_border' ) as $key ) {
 			$color       = isset( $input[ $key ] ) ? sanitize_hex_color( (string) $input[ $key ] ) : '';
