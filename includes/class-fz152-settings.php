@@ -83,6 +83,8 @@ class FZ152_Settings {
 			'padding'         => 24,
 			'radius'          => 8,
 			'button_radius'   => 4,
+			'button_font_size' => 15,
+			'button_padding'  => 10,
 			'offset'          => 20,
 
 			// Forms.
@@ -119,6 +121,8 @@ class FZ152_Settings {
 			'footer_padding' => array( 0, 48 ),
 			'radius'        => array( 0, 60 ),
 			'button_radius' => array( 0, 60 ),
+			'button_font_size' => array( 10, 28 ),
+			'button_padding' => array( 0, 40 ),
 			'offset'        => array( 0, 200 ),
 		);
 	}

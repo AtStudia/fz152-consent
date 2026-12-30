@@ -110,6 +110,8 @@ class FZ152_Frontend {
 			'--fz152-padding'       => (int) $s['padding'] . 'px',
 			'--fz152-radius'        => (int) $s['radius'] . 'px',
 			'--fz152-button-radius' => (int) $s['button_radius'] . 'px',
+			'--fz152-button-font'   => (int) $s['button_font_size'] . 'px',
+			'--fz152-button-padding' => (int) $s['button_padding'] . 'px',
 			'--fz152-offset'        => (int) $s['offset'] . 'px',
 		);
 		$css = ':root{';

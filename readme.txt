@@ -3,7 +3,7 @@ Author: АТ студия
 Author URI: https://atstudia.ru/
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.2.11
+Stable tag: 1.2.12
 License: GPLv2 or later
 
 Баннер согласия на использование cookie и Яндекс.Метрики и обязательное согласие на обработку персональных данных в формах.
@@ -15,6 +15,9 @@ License: GPLv2 or later
 Шорткоды: [fz152_operator], [fz152_site_url], [fz152_email], [fz152_privacy_url], [fz152_consent_url], [fz152_cookie_settings].
 
 == Changelog ==
+
+= 1.2.12 =
+Кнопки баннера cookie по ширине равны подписи и отступам и стоят по центру строки. Размер текста кнопок и их внутренний отступ задаются в настройках внешнего вида.
 
 = 1.2.11 =
 В заголовке плагина и в readme указаны автор «АТ студия» и адрес https://atstudia.ru/.
