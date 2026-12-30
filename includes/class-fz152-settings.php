@@ -238,7 +238,7 @@ class FZ152_Settings {
 		foreach ( array( 'privacy', 'consent' ) as $doc ) {
 			$key         = $doc . '_template';
 			$value       = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? FZ152_Documents::sanitize_template( (string) $input[ $key ] ) : '';
-			$out[ $key ] = ( '' === $value || FZ152_Documents::sanitize_template( FZ152_Documents::default_template( $doc ) ) === $value ) ? '' : $value;
+			$out[ $key ] = ( '' === $value || FZ152_Documents::is_default_template( $doc, $value ) ) ? '' : $value;
 
 			$key         = $doc . '_autopublish';
 			$out[ $key ] = empty( $input[ $key ] ) ? 0 : 1;
