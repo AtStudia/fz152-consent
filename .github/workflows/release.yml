@@ -32,7 +32,7 @@ jobs:
       - name: Build fz152-consent.zip
         run: |
           mkdir -p build/fz152-consent
-          cp -r fz152-consent.php index.php readme.txt includes assets build/fz152-consent/
+          cp -r fz152-consent.php uninstall.php index.php readme.txt includes assets build/fz152-consent/
           cd build
           zip -rq ../fz152-consent.zip fz152-consent
 

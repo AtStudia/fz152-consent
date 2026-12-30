@@ -51,6 +51,7 @@ class FZ152_Settings {
 			'consent_template' => '',
 			'privacy_autopublish' => 0,
 			'consent_autopublish' => 0,
+			'delete_on_uninstall' => 0,
 
 			// Banner.
 			'banner_title'    => 'Использование файлов cookie и Яндекс.Метрики',
@@ -391,6 +392,7 @@ class FZ152_Settings {
 		$out['show_reopen']    = empty( $input['show_reopen'] ) ? 0 : 1;
 		$out['footer_notice']  = empty( $input['footer_notice'] ) ? 0 : 1;
 		$out['footer_border']  = empty( $input['footer_border'] ) ? 0 : 1;
+		$out['delete_on_uninstall'] = empty( $input['delete_on_uninstall'] ) ? 0 : 1;
 		$out['footer_align']   = ( isset( $input['footer_align'] ) && isset( self::footer_alignments()[ $input['footer_align'] ] ) ) ? $input['footer_align'] : $defaults['footer_align'];
 
 		foreach ( array( 'footer_text_color', 'footer_link_color' ) as $key ) {
