@@ -85,7 +85,7 @@ class FZ152_Settings {
 			'offset'          => 20,
 
 			// Forms.
-			'form_text'       => 'Отправляя форму, я даю {consent}согласие{/consent} на обработку моих персональных данных в соответствии с {privacy}Политикой{/privacy} по обработке персональных данных',
+			'form_text'       => 'Отправляя форму, я даю {consent}согласие{/consent} на обработку моих персональных данных в соответствии с {privacy}политикой{/privacy} по обработке персональных данных',
 			'form_error'      => 'Подтвердите согласие на обработку персональных данных.',
 			'form_exclusions' => '',
 
@@ -133,6 +133,31 @@ class FZ152_Settings {
 	}
 
 	/**
+	 * Previous default form consent text, before «Политикой» became «политикой».
+	 *
+	 * @return string
+	 */
+	public static function previous_form_text() {
+		return 'Отправляя форму, я даю {consent}согласие{/consent} на обработку моих персональных данных в соответствии с {privacy}Политикой{/privacy} по обработке персональных данных';
+	}
+
+	/**
+	 * Replaces a stored copy of the previous default form consent text.
+	 */
+	public static function maybe_upgrade_form_text() {
+		$saved = get_option( self::OPTION, array() );
+		if ( ! is_array( $saved ) || empty( $saved['form_text'] ) || ! is_string( $saved['form_text'] ) ) {
+			return;
+		}
+		if ( $saved['form_text'] !== self::previous_form_text() ) {
+			return;
+		}
+		$saved['form_text'] = self::defaults()['form_text'];
+		update_option( self::OPTION, $saved );
+		self::flush();
+	}
+
+	/**
 	 * Returns all settings merged with defaults.
 	 *
 	 * @return array
@@ -141,6 +166,9 @@ class FZ152_Settings {
 		if ( null === self::$cache ) {
 			$saved       = get_option( self::OPTION, array() );
 			self::$cache = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+			if ( isset( self::$cache['form_text'] ) && self::previous_form_text() === self::$cache['form_text'] ) {
+				self::$cache['form_text'] = self::defaults()['form_text'];
+			}
 		}
 		return self::$cache;
 	}
