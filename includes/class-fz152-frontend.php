@@ -28,6 +28,7 @@ class FZ152_Frontend {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'wp_head', array( __CLASS__, 'print_bootstrap' ), 0 );
 		add_action( 'wp_footer', array( __CLASS__, 'print_banner' ), 5 );
+		add_action( 'wp_footer', array( __CLASS__, 'print_footer_notice' ), 20 );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'protect_script' ), 10, 2 );
 	}
 
@@ -152,6 +153,40 @@ class FZ152_Frontend {
 		}
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static plugin code with JSON-encoded config.
 		echo self::bootstrap_tag();
+	}
+
+	/**
+	 * Whether the footer notice has already been printed.
+	 *
+	 * @var bool
+	 */
+	private static $footer_printed = false;
+
+	/**
+	 * Prints the footer notice once.
+	 */
+	public static function print_footer_notice() {
+		if ( self::$footer_printed || ! self::is_enabled() || ! FZ152_Settings::get( 'footer_notice' ) ) {
+			return;
+		}
+		self::$footer_printed = true;
+
+		$s     = FZ152_Settings::all();
+		$links = array();
+		if ( '' !== $s['privacy_url'] ) {
+			$links[] = '<a href="' . esc_url( $s['privacy_url'] ) . '">' . esc_html( $s['privacy_label'] ) . '</a>';
+		}
+		if ( '' !== $s['consent_url'] ) {
+			$links[] = '<a href="' . esc_url( $s['consent_url'] ) . '">' . esc_html( $s['consent_label'] ) . '</a>';
+		}
+		?>
+		<div id="fz152-footer-notice" class="fz152-footer-notice">
+			<div class="fz152-footer-notice__text"><?php echo FZ152_Text::render( $s['footer_text'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+			<?php if ( $links ) : ?>
+				<div class="fz152-footer-notice__links"><?php echo implode( ' ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+			<?php endif; ?>
+		</div>
+		<?php
 	}
 
 	/**
