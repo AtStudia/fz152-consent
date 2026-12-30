@@ -436,13 +436,17 @@ class FZ152_Documents {
 	/**
 	 * Splits a comma-separated setting into non-empty items.
 	 *
+	 * The phrase «фамилия, имя, отчество» stays one item.
+	 *
 	 * @param string $value Raw setting value.
 	 * @return string[]
 	 */
 	private static function comma_items( $value ) {
+		$value = preg_replace( '/фамилия\s*,\s*имя\s*,\s*отчество/iu', 'фамилия, имя, отчество', (string) $value );
+		$value = str_replace( 'фамилия, имя, отчество', "фамилия\x1Fимя\x1Fотчество", $value );
 		$items = array();
-		foreach ( preg_split( '/\s*,\s*/', (string) $value ) as $item ) {
-			$item = trim( $item );
+		foreach ( preg_split( '/\s*[,;]\s*/', $value ) as $item ) {
+			$item = trim( str_replace( "\x1F", ', ', $item ) );
 			if ( '' !== $item ) {
 				$items[] = $item;
 			}
