@@ -35,6 +35,7 @@ require_once FZ152_DIR . 'includes/class-fz152-updater.php';
  */
 function fz152_init() {
 	FZ152_Documents::maybe_upgrade_templates();
+	FZ152_Settings::maybe_upgrade_data_categories();
 	FZ152_Settings::maybe_upgrade_form_text();
 	FZ152_Settings::maybe_upgrade_footer_text();
 	FZ152_Text::init();

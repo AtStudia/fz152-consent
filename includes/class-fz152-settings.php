@@ -42,7 +42,7 @@ class FZ152_Settings {
 			'operator_phone'  => '',
 
 			// Documents.
-			'data_categories' => 'фамилия, имя, отчество, номер телефона, адрес электронной почты',
+			'data_categories' => 'фамилия, имя, отчество, номер телефона, адрес электронной почты, адрес',
 			'purposes'        => "обработка заявок и обращений, направленных через Сайт;\nобратная связь с Субъектом персональных данных;\nзаключение и исполнение договоров.",
 			'processors'      => 'партнёры и поставщики услуг Оператора, в том числе хостинг-провайдер и сервис веб-аналитики Яндекс.Метрика',
 			'retention'       => 'до достижения целей обработки или до отзыва согласия, если иной срок не установлен законодательством Российской Федерации',
@@ -184,6 +184,31 @@ class FZ152_Settings {
 			return;
 		}
 		$saved['footer_text'] = self::defaults()['footer_text'];
+		update_option( self::OPTION, $saved );
+		self::flush();
+	}
+
+	/**
+	 * Previous default personal-data list, before «адрес» was added.
+	 *
+	 * @return string
+	 */
+	public static function previous_data_categories() {
+		return 'фамилия, имя, отчество, номер телефона, адрес электронной почты';
+	}
+
+	/**
+	 * Replaces a stored copy of the previous default personal-data list.
+	 */
+	public static function maybe_upgrade_data_categories() {
+		$saved = get_option( self::OPTION, array() );
+		if ( ! is_array( $saved ) || empty( $saved['data_categories'] ) || ! is_string( $saved['data_categories'] ) ) {
+			return;
+		}
+		if ( $saved['data_categories'] !== self::previous_data_categories() ) {
+			return;
+		}
+		$saved['data_categories'] = self::defaults()['data_categories'];
 		update_option( self::OPTION, $saved );
 		self::flush();
 	}
