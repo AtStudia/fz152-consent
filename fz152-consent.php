@@ -2,11 +2,12 @@
 /**
  * Plugin Name:       Согласие 152-ФЗ
  * Description:       Баннер согласия на использование cookie и Яндекс.Метрики и обязательное согласие на обработку персональных данных в формах.
- * Version:           1.2.10
+ * Version:           1.2.11
  * Update URI:        https://github.com/AtStudia/fz152-consent
  * Requires at least: 6.0
  * Requires PHP:      7.4
- * Author:            152-ФЗ
+ * Author:            АТ студия
+ * Author URI:        https://atstudia.ru/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       fz152-consent
@@ -16,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FZ152_VERSION', '1.2.10' );
+define( 'FZ152_VERSION', '1.2.11' );
 define( 'FZ152_FILE', __FILE__ );
 define( 'FZ152_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FZ152_URL', plugin_dir_url( __FILE__ ) );
