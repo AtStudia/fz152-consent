@@ -90,6 +90,7 @@ class FZ152_Settings {
 
 			// Forms.
 			'form_text'       => 'Отправляя форму, я даю {consent}согласие{/consent} на обработку моих персональных данных в соответствии с {privacy}политикой{/privacy} по обработке персональных данных',
+			'form_text_color' => '#4a4a4a',
 			'form_error'      => 'Подтвердите согласие на обработку персональных данных.',
 			'form_exclusions' => '',
 
@@ -572,7 +573,7 @@ class FZ152_Settings {
 		$out['delete_on_uninstall'] = empty( $input['delete_on_uninstall'] ) ? 0 : 1;
 		$out['footer_align']   = ( isset( $input['footer_align'] ) && isset( self::footer_alignments()[ $input['footer_align'] ] ) ) ? $input['footer_align'] : $defaults['footer_align'];
 
-		foreach ( array( 'footer_text_color', 'footer_link_color' ) as $key ) {
+		foreach ( array( 'footer_text_color', 'footer_link_color', 'form_text_color' ) as $key ) {
 			$color       = isset( $input[ $key ] ) ? sanitize_hex_color( (string) $input[ $key ] ) : '';
 			$out[ $key ] = $color ? $color : $defaults[ $key ];
 		}
