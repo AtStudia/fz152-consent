@@ -107,6 +107,8 @@
 		'[id*="loginform"]'
 	].join( ',' );
 
+	var CART = '.woocommerce-cart-form';
+
 	function visibleFields( form ) {
 		return Array.prototype.filter.call( form.elements, function ( el ) {
 			var t = ( el.type || '' ).toLowerCase();
@@ -157,6 +159,10 @@
 		return false;
 	}
 
+	function isCart( form ) {
+		return form.matches( CART );
+	}
+
 	function isCustomExcluded( form ) {
 		for ( var i = 0; i < exclusions.length; i++ ) {
 			if ( form.matches( exclusions[ i ] ) ) {
@@ -170,7 +176,7 @@
 		if ( form.closest( '#wpadminbar, #fz152-banner' ) || form.hasAttribute( 'data-fz152-ignore' ) ) {
 			return true;
 		}
-		return isSearch( form ) || isLogin( form ) || isCustomExcluded( form );
+		return isSearch( form ) || isLogin( form ) || isCart( form ) || isCustomExcluded( form );
 	}
 
 	function isVisible( el ) {
