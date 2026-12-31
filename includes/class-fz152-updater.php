@@ -158,7 +158,7 @@ class FZ152_Updater {
 			'version'      => $release['version'],
 			'url'          => $release['url'],
 			'package'      => $release['package'],
-			'requires'     => '6.0',
+			'requires'     => '5.8',
 			'requires_php' => '7.4',
 		);
 	}
@@ -185,7 +185,7 @@ class FZ152_Updater {
 			'version'       => $release ? $release['version'] : FZ152_VERSION,
 			'author'        => '<a href="https://github.com/AtStudia">AtStudia</a>',
 			'homepage'      => self::repo_url(),
-			'requires'      => '6.0',
+			'requires'      => '5.8',
 			'requires_php'  => '7.4',
 			'last_updated'  => $release ? $release['published'] : '',
 			'download_link' => $release ? $release['package'] : '',

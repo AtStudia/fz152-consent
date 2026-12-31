@@ -1,9 +1,9 @@
 === Согласие 152-ФЗ ===
 Author: АТ студия
 Author URI: https://atstudia.ru/
-Requires at least: 6.0
+Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.2.17
+Stable tag: 1.2.18
 License: GPLv2 or later
 
 Баннер согласия на использование cookie и Яндекс.Метрики и обязательное согласие на обработку персональных данных в формах.
@@ -15,6 +15,9 @@ License: GPLv2 or later
 Шорткоды: [fz152_operator], [fz152_site_url], [fz152_email], [fz152_privacy_url], [fz152_consent_url], [fz152_cookie_settings].
 
 == Changelog ==
+
+= 1.2.18 =
+Минимальная версия WordPress снижена до 5.8. Плагин использует только функции, которые есть в этой версии.
 
 = 1.2.17 =
 Форма корзины WooCommerce исключена из согласия в формах по умолчанию. Флажок согласия на странице корзины больше не выводится. Оформление заказа по-прежнему требует согласия.
