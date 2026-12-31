@@ -95,7 +95,7 @@ class FZ152_Settings {
 
 			// Footer.
 			'footer_notice'   => 1,
-			'footer_text'     => '{privacy}Политика конфиденциальности{/privacy}.  {consent}Согласие на обработку персональных данных{/consent}',
+			'footer_text'     => 'Продолжая использовать этот сайт, вы соглашаетесь с условиями обработки cookie-файлов и пользовательских данных с помощью Яндекс.Метрики. {privacy}Политика конфиденциальности{/privacy}.  {consent}Согласие на обработку персональных данных{/consent}',
 			'footer_font_size' => 13,
 			'footer_text_color' => '#6b6b6b',
 			'footer_link_color' => '#5c5c5c',
@@ -181,9 +181,6 @@ class FZ152_Settings {
 	/**
 	 * Footer notice text used as the default after the document links moved into the sentence.
 	 *
-	 * Stored copies of the pre-1.2.6 sentence still receive this text.
-	 * The later unsaved default does not rewrite stored keys.
-	 *
 	 * @return string
 	 */
 	public static function linked_footer_text() {
@@ -191,17 +188,44 @@ class FZ152_Settings {
 	}
 
 	/**
-	 * Replaces a stored copy of the previous default footer notice text.
+	 * Footer notice text used as the default in version 1.2.15.
+	 *
+	 * @return string
+	 */
+	public static function previous_short_footer_text() {
+		return '{privacy}Политика конфиденциальности{/privacy}.  {consent}Согласие на обработку персональных данных{/consent}';
+	}
+
+	/**
+	 * Whether a stored footer notice text is still a previous default.
+	 *
+	 * @param string $text Stored footer text.
+	 * @return bool
+	 */
+	public static function is_previous_footer_text( $text ) {
+		return in_array(
+			$text,
+			array(
+				self::previous_footer_text(),
+				self::linked_footer_text(),
+				self::previous_short_footer_text(),
+			),
+			true
+		);
+	}
+
+	/**
+	 * Replaces a stored copy of a previous default footer notice text.
 	 */
 	public static function maybe_upgrade_footer_text() {
 		$saved = get_option( self::OPTION, array() );
 		if ( ! is_array( $saved ) || empty( $saved['footer_text'] ) || ! is_string( $saved['footer_text'] ) ) {
 			return;
 		}
-		if ( $saved['footer_text'] !== self::previous_footer_text() ) {
+		if ( ! self::is_previous_footer_text( $saved['footer_text'] ) ) {
 			return;
 		}
-		$saved['footer_text'] = self::linked_footer_text();
+		$saved['footer_text'] = self::defaults()['footer_text'];
 		update_option( self::OPTION, $saved );
 		self::flush();
 	}
@@ -350,8 +374,8 @@ class FZ152_Settings {
 			if ( isset( self::$cache['form_text'] ) && self::previous_form_text() === self::$cache['form_text'] ) {
 				self::$cache['form_text'] = self::defaults()['form_text'];
 			}
-			if ( isset( self::$cache['footer_text'] ) && self::previous_footer_text() === self::$cache['footer_text'] ) {
-				self::$cache['footer_text'] = self::linked_footer_text();
+			if ( isset( self::$cache['footer_text'] ) && self::is_previous_footer_text( self::$cache['footer_text'] ) ) {
+				self::$cache['footer_text'] = self::defaults()['footer_text'];
 			}
 		}
 		return self::$cache;
