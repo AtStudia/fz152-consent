@@ -107,7 +107,8 @@
 		'[id*="loginform"]'
 	].join( ',' );
 
-	var CART = '.woocommerce-cart-form';
+	var CART = '.woocommerce-cart-form, form.cart';
+	var CATALOG = '.woocommerce-ordering, .searchandfilter';
 
 	function visibleFields( form ) {
 		return Array.prototype.filter.call( form.elements, function ( el ) {
@@ -163,6 +164,13 @@
 		return form.matches( CART );
 	}
 
+	function isCatalogControl( form ) {
+		if ( form.matches( CATALOG ) ) {
+			return true;
+		}
+		return !! form.querySelector( 'input[name="min_price"]' );
+	}
+
 	function isCustomExcluded( form ) {
 		for ( var i = 0; i < exclusions.length; i++ ) {
 			if ( form.matches( exclusions[ i ] ) ) {
@@ -176,7 +184,7 @@
 		if ( form.closest( '#wpadminbar, #fz152-banner' ) || form.hasAttribute( 'data-fz152-ignore' ) ) {
 			return true;
 		}
-		return isSearch( form ) || isLogin( form ) || isCart( form ) || isCustomExcluded( form );
+		return isSearch( form ) || isLogin( form ) || isCart( form ) || isCatalogControl( form ) || isCustomExcluded( form );
 	}
 
 	function isVisible( el ) {
