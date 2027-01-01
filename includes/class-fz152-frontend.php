@@ -114,6 +114,7 @@ class FZ152_Frontend {
 			'--fz152-button-padding' => (int) $s['button_padding'] . 'px',
 			'--fz152-offset'        => (int) $s['offset'] . 'px',
 			'--fz152-form-text'     => $s['form_text_color'],
+			'--fz152-form-font'     => (int) $s['form_font_size'] . 'px',
 		);
 		$css = ':root{';
 		foreach ( $vars as $name => $value ) {

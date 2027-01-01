@@ -91,6 +91,7 @@ class FZ152_Settings {
 			// Forms.
 			'form_text'       => 'Отправляя форму, я даю {consent}согласие{/consent} на обработку моих персональных данных в соответствии с {privacy}политикой{/privacy} по обработке персональных данных',
 			'form_text_color' => '#4a4a4a',
+			'form_font_size'  => 13,
 			'form_error'      => 'Подтвердите согласие на обработку персональных данных.',
 			'form_exclusions' => '',
 
@@ -120,6 +121,7 @@ class FZ152_Settings {
 			'title_size'    => array( 12, 40 ),
 			'padding'       => array( 0, 80 ),
 			'footer_font_size' => array( 10, 22 ),
+			'form_font_size' => array( 10, 22 ),
 			'footer_padding' => array( 0, 48 ),
 			'radius'        => array( 0, 60 ),
 			'button_radius' => array( 0, 60 ),
